@@ -47,5 +47,7 @@ void computeMain()
 //CHECK_CUDA-DAG: _slang_vector_reshape<float, 3, float, 4>
 //CHECK_CUDA-DAG: _slang_vector_reshape<float, 4, float, 3>
 
-// The gradients survive to the PTX texturing instruction.
+// The gradients survive to the PTX texturing instruction, for cube shapes too.
 //CHECK_PTX-DAG: tex.grad
+//CHECK_PTX-DAG: tex.grad.cube
+//CHECK_PTX-DAG: tex.grad.acube
