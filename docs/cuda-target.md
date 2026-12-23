@@ -132,7 +132,9 @@ Slang has some preliminary support for TextureSampler type - a combined Texture 
 
 Load on a read-only texture is supported for `Texture1D`, `Texture2D`, `Texture3D`, and the 1D/2D array forms (it lowers to the `tex*fetch_int<T>` prelude templates); the mip map selection argument is ignored, because these fetch paths read the base level only. RWTexture also allows Load on its supported dimensions.
 
-Reading a half-typed read-only texture (e.g. `Texture2D<half4>`) is not supported on CUDA. `Load` lowers to the `tex*fetch_int<T>` CUDA-prelude templates and `SampleLevel` lowers to the `tex*Lod<T>` CUDA runtime built-ins; neither is defined for `__half` types (both are float/uint/int only), so a half texel is rejected at compile time with an error. Use a float texture instead - CUDA widens f16-format data to f32 on read for free, and you can narrow the result back to half in-shader if needed.
+`SampleLevel` and `SampleGrad` are supported for every sampling shape: 1D, 2D, 3D, cube and the 1D/2D/cube array (layered) forms. `SampleLevel` lowers to the `tex*Lod<T>` CUDA runtime built-ins and `SampleGrad` to the `tex*Grad<T>` ones, with explicit gradients taken as `float4` for the 3D and cube shapes as CUDA requires. The `SampleGrad` overloads with a texel offset or a min-LOD clamp have no CUDA counterpart and are rejected at compile time.
+
+Reading a half-typed read-only texture (e.g. `Texture2D<half4>`) is not supported on CUDA. `Load` lowers to the `tex*fetch_int<T>` CUDA-prelude templates and `SampleLevel`/`SampleGrad` lower to the `tex*Lod<T>`/`tex*Grad<T>` CUDA runtime built-ins; none are defined for `__half` types (all are float/uint/int only), so a half texel is rejected at compile time with an error. Use a float texture instead - CUDA widens f16-format data to f32 on read for free, and you can narrow the result back to half in-shader if needed.
 
 ## RWTexture
 
